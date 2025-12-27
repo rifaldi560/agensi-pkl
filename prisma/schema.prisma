@@ -1,0 +1,84 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  Pending
+  Lolos
+  Blacklist
+}
+
+model Blacklist {
+  id        Int      @id @default(autoincrement())
+  pelautId  Int      @unique
+  pelaut    Pelaut   @relation(fields: [pelautId], references: [id], onDelete: Cascade)
+  alasan    String
+  tanggal   DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("blacklist")
+}
+
+model Pelaut {
+  id        Int      @id @default(autoincrement())
+  nama      String
+  nik       String   @unique
+  tglLahir  DateTime
+  noHp      String
+  posisi    String
+  status    Status   @default(Pending)
+  document  Document?
+  blacklist Blacklist?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("pelaut")
+}
+
+model Document {
+  id        Int     @id @default(autoincrement())
+  pelautId  Int     @unique
+  pelaut    Pelaut  @relation(fields: [pelautId], references: [id], onDelete: Cascade)
+  ktp       Boolean @default(false)
+  bukuPelaut Boolean @default(false)
+  bst       Boolean @default(false)
+  passport  Boolean @default(false)
+  mcu       Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("document")
+}
+
+model JobVacancy {
+  id         Int      @id @default(autoincrement())
+  namaKapal  String
+  jenisKapal String
+  posisi     String   // Posisi yang dibutuhkan
+  gaji       Int      // in USD
+  negara     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("job_vacancy")
+}
+
+model Adminlog {
+  id        Int      @id @default(autoincrement())
+  pesan     String
+  timestamp DateTime @default(now())
+
+  @@map("admin_log")
+}
